@@ -25,6 +25,12 @@ def _load_agents():
 
     agents_path = os.path.join(_project_root, agents_file)
 
+    # agents.txt is local and gitignored; a fresh clone uses the shipped example.
+    if not os.path.exists(agents_path):
+        example_path = os.path.join(_project_root, 'config', 'agents.example.txt')
+        if os.path.exists(example_path):
+            agents_path = example_path
+
     try:
         with open(agents_path, 'r', encoding='utf-8') as f:
             _user_agent_list = [line.strip() for line in f if line.strip()]

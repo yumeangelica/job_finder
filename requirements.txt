@@ -1,2 +1,0 @@
-beautifulsoup4==4.14.3  # HTML parsing
-requests==2.32.5       # HTTP requests (CVE-2024-47081 fix)

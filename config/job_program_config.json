@@ -1,7 +1,7 @@
 {
   "_config_version": "2.0",
-  "_last_verified": "2026-03-23",
-  "_notes": "When duunitori changes its HTML structure, update the selectors and last_verified date.",
+  "_last_verified": "2026-12-13",
+  "_notes": "When duunitori changes its HTML structure, update the selectors and last_verified date. A selector entry with \"attr\" reads that attribute instead of the element text.",
 
   "base_url": "https://duunitori.fi/tyopaikat",
   "job_url_prefix": "https://duunitori.fi",
@@ -54,10 +54,10 @@
       ]
     },
     "company": {
-      "primary": { "tag": "span", "class": "job-box__job-location" },
+      "primary": { "tag": "a", "class": "job-box__hover", "attr": "data-company" },
       "fallbacks": [
+        { "tag": "span", "class": "job-box__company-name" },
         { "tag": "span", "class": "job-box__company" },
-        { "tag": "div", "class": "job-box__job-location" },
         { "tag": "span", "class": "job-card__company" }
       ]
     },
