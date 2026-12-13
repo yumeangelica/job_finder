@@ -77,6 +77,37 @@ def _find_element(parent, selector_config):
     return None
 
 
+def _find_text(parent, selector_config):
+    """Find a text value using the primary -> fallback chain.
+
+    A selector entry with "attr" reads that attribute instead of the element
+    text; if the attribute is missing or empty, the chain continues.
+    """
+    entries = [selector_config['primary'], *selector_config.get('fallbacks', [])]
+
+    for entry in entries:
+        tag = entry['tag']
+        css_class = entry.get('class')
+        attrs = entry.get('attrs', {})
+
+        if css_class:
+            elem = parent.find(tag, class_=css_class)
+        elif attrs:
+            elem = parent.find(tag, attrs=attrs)
+        else:
+            elem = None
+
+        if not elem:
+            continue
+
+        value = elem.get(entry['attr']) if 'attr' in entry else elem.text
+        value = _clean_text(value)
+        if value:
+            return value
+
+    return None
+
+
 def _validate_page(soup, config):
     """Check if the page is a valid search results page.
 
@@ -218,11 +249,10 @@ def finder(search_term: str, area: str, type_of_work: str):
                     for job in jobs:
                         try:
                             title_elem = _find_element(job, selectors['title'])
-                            company_elem = _find_element(job, selectors['company'])
                             link_elem = _find_element(job, selectors['link'])
 
                             title = _clean_text(title_elem.text) if title_elem else None
-                            company = _clean_text(company_elem.text) if company_elem else None
+                            company = _find_text(job, selectors['company'])
 
                             link_attr = selectors['link'].get('attr', 'href')
                             url = None

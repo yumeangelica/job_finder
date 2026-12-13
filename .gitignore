@@ -8,3 +8,4 @@ csv_files/
 
 /venv
 agents.txt
+.venv/

@@ -18,9 +18,11 @@ A Python application that scrapes job listings from [Duunitori](https://duunitor
 ```
 job_finder/
 ├── main.py                          # Entry point
-├── requirements.txt
+├── pyproject.toml                   # Python version and dependencies
+├── uv.lock                          # Locked dependency versions
 ├── config/
-│   ├── agents.txt                   # User agent strings (one per line)
+│   ├── agents.example.txt           # Default user agent strings (one per line)
+│   ├── agents.txt                   # Optional local list, gitignored
 │   ├── job_program_config.json      # Scraper selectors, URLs, request settings
 │   └── main_program_config.json     # Output settings, filename template, defaults
 └── src/
@@ -33,8 +35,8 @@ job_finder/
 
 ## Prerequisites
 
-- Python 3.12+
-- pip
+- Python 3.14+ (the project selects 3.14)
+- [uv](https://docs.astral.sh/uv/)
 
 ## Installation
 
@@ -44,26 +46,20 @@ git clone <repository-url>
 cd job_finder
 ```
 
-2. Create a virtual environment and activate it:
+2. Sync the locked dependencies:
 ```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-3. Install dependencies:
-```bash
-pip install -r requirements.txt
+uv sync --locked
 ```
 
 ## Configuration
 
 ### User Agents (`config/agents.txt`)
 
-The file ships with a default set of user agents. To add your own, visit a site like [whatismybrowser.com](https://www.whatismybrowser.com/) on different devices and paste the strings into the file, one per line.
+A default set ships as `config/agents.example.txt` and is used when `config/agents.txt` does not exist. To use your own list, copy the example to `config/agents.txt` (it is gitignored) and add strings from a site like [whatismybrowser.com](https://www.whatismybrowser.com/), one per line.
 
 ### Scraper Settings (`config/job_program_config.json`)
 
-Controls selectors, request timeouts, retry logic, and page validation. If Duunitori changes its HTML structure, update the selectors here — no code changes needed. Each selector has a `primary` and a list of `fallbacks` that are tried in order.
+Controls selectors, request timeouts, retry logic, and page validation. If Duunitori changes its HTML structure, update the selectors here — no code changes needed. Each selector has a `primary` and a list of `fallbacks` that are tried in order. An entry with `"attr"` reads that attribute instead of the element text; the company name comes from the listing link's `data-company` attribute.
 
 ### App Settings (`config/main_program_config.json`)
 
@@ -72,7 +68,7 @@ Controls the output directory, filename template, default search values, and CSV
 ## Usage
 
 ```bash
-python3 main.py
+uv run python main.py
 ```
 
 You will be prompted for:
@@ -94,3 +90,14 @@ Use this application at your own risk. Ensure you understand the legal implicati
 This project is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
 
 Copyright (c) 2024 – present, [yumeangelica](https://github.com/yumeangelica)
+
+## Development setup
+
+Use the locked environment from Installation for development too. `pyproject.toml` and
+`uv.lock` are the dependency sources of truth; run project commands through `uv run`.
+
+Check that the lock can be used without changing the environment:
+
+```bash
+uv sync --locked --dry-run --offline --no-python-downloads
+```
